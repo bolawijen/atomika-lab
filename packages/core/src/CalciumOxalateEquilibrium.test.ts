@@ -30,7 +30,7 @@ describe("calcium oxalate activity equilibrium", () => {
     ).toBeCloseTo(2e-9, 10);
   });
 
-  test("retains trace-ion precipitation when ion concentrations are highly asymmetric", () => {
+  test("retains trace-ion precipitation and final saturation at highly asymmetric concentrations", () => {
     const result = calculateCalciumOxalateEquilibrium({
       calciumConcentration: 1,
       oxalateConcentration: 1e-17,
@@ -41,5 +41,9 @@ describe("calcium oxalate activity equilibrium", () => {
 
     expect(result.saturationRatio).toBeGreaterThan(1);
     expect(result.precipitatedConcentration / 1e-17).toBeCloseTo(1, 12);
+    expect(result.remainingOxalateConcentration / 1e-37).toBeCloseTo(1, 12);
+    expect(
+      result.remainingCalciumConcentration * result.remainingOxalateConcentration,
+    ).toBeCloseTo(1e-37, 49);
   });
 });

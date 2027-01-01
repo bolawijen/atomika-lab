@@ -72,13 +72,27 @@ export function calculateCalciumOxalateEquilibrium(
     throw new RangeError("Concentration product exceeds the finite numeric range");
   }
 
+  const difference = calcium - oxalate;
   const root = Math.hypot(
-    calcium - oxalate,
+    difference,
     2 * Math.sqrt(concentrationProductAtEquilibrium),
   );
+  requirePositive("equilibrium root", root);
 
-  // Rationalized smaller root of (Ca - x)(Ox - x) = Ksp / (γCa γOx).
-  // This avoids cancellation in (Ca + Ox - root) / 2 when one ion is scarce.
+  // Solve the two remaining free-ion concentrations without subtracting
+  // nearly equal values when one ion is depleted to a trace concentration.
+  const dominantRemaining = (Math.abs(difference) + root) / 2;
+  const traceRemaining = concentrationProductAtEquilibrium / dominantRemaining;
+  requirePositive("trace-ion equilibrium concentration", traceRemaining);
+
+  const remainingCalciumConcentration = difference >= 0
+    ? dominantRemaining
+    : traceRemaining;
+  const remainingOxalateConcentration = difference >= 0
+    ? traceRemaining
+    : dominantRemaining;
+
+  // Rationalized smaller root for the precipitated extent.
   const denominator = calcium / 2 + oxalate / 2 + root / 2;
   const precipitatedConcentration = Math.max(
     0,
@@ -93,7 +107,7 @@ export function calculateCalciumOxalateEquilibrium(
     ionActivityProduct,
     saturationRatio,
     precipitatedConcentration,
-    remainingCalciumConcentration: calcium - precipitatedConcentration,
-    remainingOxalateConcentration: oxalate - precipitatedConcentration,
+    remainingCalciumConcentration,
+    remainingOxalateConcentration,
   };
 }
