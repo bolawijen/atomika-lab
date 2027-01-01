@@ -1,19 +1,17 @@
 import { Atom } from "./Atom";
+import { ELEMENTS } from "./Element";
 
 /**
  * Boltzmann constant (J/K) — relates thermal energy to temperature.
  */
-const BOLTZMANN_CONSTANT = 1.381e-23;
+const BOLTZMANN_CONSTANT = 1.380649e-23;
 
 /**
- * Reaction conditions that influence enzyme activity.
+ * Physical boundary conditions read by matter and reaction models.
  *
- * Temperature, pH, solute composition, pressure, and electromagnetic fields
- * collectively determine whether an enzyme can maintain its native conformation
- * and catalytic function. Reaction duration governs the extent of conversion.
- *
- * The Environment is the energy source that drives all molecular motion through
- * thermal energy (Brownian motion). Without it, molecules are inert.
+ * Environment is not a chemical energy source. Reaction free energy comes
+ * from reactants and products; temperature contributes to kinetic and
+ * thermodynamic terms.
  */
 export class Environment {
   /** Temperature in degrees Celsius. */
@@ -83,13 +81,9 @@ export class Environment {
   }
 
   /**
-   * Thermal energy available for molecular motion (Joules).
-   *
-   * E = (3/2)kT — the average kinetic energy of a particle
-   * in thermal equilibrium at temperature T.
-   *
-   * This energy drives Brownian motion, diffusion, and molecular collisions.
-   * At absolute zero, all molecular motion ceases.
+   * Mean translational kinetic energy per ideal-gas particle (J):
+   * <E_trans> = 3/2 k_B T. This is not Gibbs free energy, ATP, or an
+   * independent source of energy for a chemical reaction.
    */
   get thermalEnergy(): number {
     const temperatureK = this.temperatureC + 273.15;
@@ -107,7 +101,7 @@ export const PHYSIOLOGICAL_CONDITIONS = new Environment({
   pH: 7.0,
   durationInSeconds: 60,
   solutes: new Map([
-    [new Atom({ name: "Calcium", symbol: "Ca", protonCount: 20, mass: 40.078, charge: 2, valence: 2 }), 2.5],
-    [new Atom({ name: "Chlorine", symbol: "Cl", protonCount: 17, mass: 35.45, charge: -1, valence: 1 }), 100],
+    [ELEMENTS.Ca, 2.5],
+    [ELEMENTS.Cl, 100],
   ]),
 });

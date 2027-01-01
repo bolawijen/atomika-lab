@@ -1,4 +1,4 @@
-import { Environment } from "@atomika-lab/core";
+import { Environment, Matter } from "@atomika-lab/core";
 
 /**
  * Record of a molecular absorption event.
@@ -22,7 +22,7 @@ export interface AbsorptionRecord {
  * The cell autonomously absorbs molecules from its environment via
  * passive diffusion and metabolizes them to maintain viability.
  */
-export abstract class Cell {
+export abstract class Cell extends Matter {
   /**
    * Viability fraction (0–1). 1.0 = fully viable, 0.0 = non-viable.
    */
@@ -34,8 +34,23 @@ export abstract class Cell {
   protected environment: Environment;
 
   constructor(environment: Environment) {
+    super();
     this.environment = environment;
+  }
+
+  /** Update this cell and all matter it owns once per simulation second. */
+  override onTimeSecondChanged(environment: Environment): void {
+    super.onTimeSecondChanged(environment);
+    this.environment = environment;
+    for (const matter of new Set(this.internalMatter)) {
+      matter.onTimeSecondChanged(environment);
+    }
     this.live();
+  }
+
+  /** Matter components owned by this concrete cell. */
+  protected get internalMatter(): readonly Matter[] {
+    return [];
   }
 
   /**

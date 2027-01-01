@@ -1,4 +1,5 @@
 import { Polysaccharide } from "../saccharide/Polysaccharide";
+import { Environment, Matter } from "@atomika-lab/core";
 import { ReactionMixture } from "@atomika-lab/biochem";
 import type { KineticSnapshot } from "@atomika-lab/biochem";
 
@@ -51,6 +52,13 @@ export class KineticsSimulator {
 
   constructor(volumeInLiters: number = 1e-15) {
     this.volumeInLiters = volumeInLiters;
+  }
+
+  /** Dispatch exactly one tick to every distinct matter participating in this simulation. */
+  advanceMatterState(environment: Environment, matters: readonly Matter[]): void {
+    for (const matter of new Set(matters)) {
+      matter.onTimeSecondChanged(environment);
+    }
   }
 
   /**

@@ -48,6 +48,9 @@ export class EnzymeComplex {
     const totalSteps = Math.min(Math.ceil(environment.durationInSeconds), 10000);
 
     for (let step = 0; step < totalSteps; step++) {
+      const matters = new Set([...this.enzymes, ...reactionMixture, ...productMixture.getAll()]);
+      for (const matter of matters) matter.onTimeSecondChanged(environment);
+
       const snapshot: KineticSnapshot = {
         timeInSeconds: step,
         remainingBonds: this.#countRemainingBonds(reactionMixture),

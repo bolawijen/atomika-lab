@@ -4,7 +4,7 @@ import { Saccharide } from "./saccharide/Saccharide";
 import { Monosaccharide } from "./saccharide/Monosaccharide";
 import { ReactionMixture } from "./ReactionMixture";
 import type { KineticSnapshot } from "./ReactionResult";
-import { Environment, Atom, PhysicalConstants } from "@atomika-lab/core";
+import { Environment, Atom, Matter, PhysicalConstants } from "@atomika-lab/core";
 
 /**
  * Thrown when atomic mass balance is violated during a simulation step.
@@ -69,6 +69,13 @@ export class ReactionVessel {
     this.environment = environment;
     this.currentTemperature = environment.temperatureC;
     this.volumeInLiters = volumeInLiters;
+  }
+
+  /** Dispatch exactly one tick to every distinct matter participating in this vessel. */
+  advanceMatterState(environment: Environment, matters: readonly Matter[]): void {
+    for (const matter of new Set(matters)) {
+      matter.onTimeSecondChanged(environment);
+    }
   }
 
   /**

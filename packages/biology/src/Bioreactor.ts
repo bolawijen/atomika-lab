@@ -37,6 +37,7 @@ export class Bioreactor {
     let currentTemp = environment.temperatureC;
 
     for (let step = 0; step < totalSteps; step++) {
+      vessel.advanceMatterState(environment, [...this.enzymes, ...reactionMixture]);
       vessel.recordProgression(reactionMixture, this.#asMixture(reactionMixture), step, currentTemp);
 
       // Each enzyme acts on the current mixture simultaneously this tick

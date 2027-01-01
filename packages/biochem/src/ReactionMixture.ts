@@ -1,4 +1,5 @@
 import { BioMolecule } from "./BioMolecule";
+import { Environment } from "@atomika-lab/core";
 
 /**
  * The accumulated product mixture from an enzymatic hydrolysis reaction.
@@ -19,6 +20,13 @@ export class ReactionMixture {
    */
   getAll(): ReadonlyArray<BioMolecule> {
     return this.products;
+  }
+
+  /** Dispatch one environment tick to every distinct contained molecule. */
+  onTimeSecondChanged(environment: Environment): void {
+    for (const molecule of new Set(this.products)) {
+      molecule.onTimeSecondChanged(environment);
+    }
   }
 
   /**

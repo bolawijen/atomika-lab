@@ -1,6 +1,10 @@
+export { Matter, type MatterState } from "./Matter";
 export { Atom, type AtomicParameters } from "./Atom";
-export { ELEMENTS } from "./Element";
-export { Molecule, Phase } from "./Molecule";
+export {
+  Element, ELEMENTS, Carbon, Hydrogen, Oxygen, Nitrogen, Phosphorus, Sulfur,
+  Calcium, Chlorine, Iron, Copper, Zinc,
+} from "./Element";
+export { Molecule } from "./Molecule";
 export { Environment, PHYSIOLOGICAL_CONDITIONS } from "./Environment";
 export { PhysicalConstants } from "./PhysicalConstants";
 export { LawsOfPhysics } from "./LawsOfPhysics";

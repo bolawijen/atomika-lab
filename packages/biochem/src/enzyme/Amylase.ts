@@ -198,6 +198,7 @@ export class Amylase extends Enzyme {
     let currentTemp = environment.temperatureC;
 
     for (let step = 0; step < totalSteps; step++) {
+      this.kinetics.advanceMatterState(environment, [this, ...reactionMixture, ...productMixture.getAll()]);
       history.push(this.kinetics.recordProgression(reactionMixture, productMixture, step, currentTemp));
 
       this.#checkThermalDenaturation(environment);

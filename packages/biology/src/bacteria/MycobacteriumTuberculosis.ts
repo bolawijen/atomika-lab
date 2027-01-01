@@ -2,7 +2,7 @@ import { BacterialCell } from "./BacterialCell";
 import { Polymerase } from "../Polymerase";
 import { ProteinChain } from "@atomika-lab/biochem";
 import { Rifampicin } from "@atomika-lab/pharmacology";
-import { Environment, type Duration } from "@atomika-lab/core";
+import { Environment, Matter, type Duration } from "@atomika-lab/core";
 import { MycolicAcidLayer } from "./BacterialStructures";
 import { Cell, type AbsorptionRecord } from "../Cell";
 import {
@@ -73,6 +73,10 @@ export class MycobacteriumTuberculosis extends BacterialCell {
     this.rnaPolymerase = new Polymerase(new ProteinChain());
   }
 
+  protected override get internalMatter(): readonly Matter[] {
+    return [...super.internalMatter, this.mycolicAcidLayer, this.rnaPolymerase];
+  }
+
   /**
    * Snapping division — rigid mycolic acid wall prevents clean separation.
    *
@@ -94,13 +98,8 @@ export class MycobacteriumTuberculosis extends BacterialCell {
     // Check if generation time has elapsed (~24 hours for M. tuberculosis)
     if (this.elapsedDuration < this.generationTime) return null;
 
-    // Environmental dependency — requires aerobic environment
-    // M. tuberculosis is an obligate aerobe
-    if (environment.thermalEnergy <= 0) return null;
-
-    // Requires lipid-rich nutrients for mycolic acid synthesis
-    // (simplified: check thermal energy as proxy for metabolic activity)
-    if (environment.thermalEnergy < 0.1) return null;
+    // Division requires modeled metabolic reserves; temperature is not ATP.
+    if (!this.energyReserves.isSufficient) return null;
 
     // Reset parent timer for next division cycle
     this.elapsedDuration = 0;

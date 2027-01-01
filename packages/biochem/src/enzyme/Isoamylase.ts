@@ -100,6 +100,7 @@ export class Isoamylase extends Enzyme {
     let currentTemp = environment.temperatureC;
 
     for (let step = 0; step < totalSteps; step++) {
+      vessel.advanceMatterState(environment, [this, ...reactionMixture, ...productMixture.getAll()]);
       vessel.recordProgression(reactionMixture, productMixture, step, currentTemp);
 
       this.#checkThermalDenaturation(environment);

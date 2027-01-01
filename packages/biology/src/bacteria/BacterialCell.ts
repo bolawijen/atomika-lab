@@ -1,7 +1,7 @@
 import { Enzyme } from "@atomika-lab/biochem";
 import { Polymerase } from "../Polymerase";
 import { Rifampicin } from "@atomika-lab/pharmacology";
-import { Environment, type Duration } from "@atomika-lab/core";
+import { Environment, Matter, type Duration } from "@atomika-lab/core";
 import {
   CellWall,
   CellMembrane,
@@ -106,6 +106,19 @@ export class BacterialCell extends Cell {
     this.plasmids = [];
     this.energyReserves = new EnergyReserves();
     this.generationTime = params.generationTime ?? (1200 as Duration);
+  }
+
+  protected override get internalMatter(): readonly Matter[] {
+    return [
+      this.cellWall, this.membrane, this.cytoplasm, this.nucleoid,
+      this.energyReserves, ...this.ribosomes, ...this.plasmids, ...this.enzymes,
+    ];
+  }
+
+  override onTimeSecondChanged(environment: Environment): void {
+    super.onTimeSecondChanged(environment);
+    this.elapsedDuration += 1;
+    this.updateGrowthPhase();
   }
 
   /**
@@ -308,20 +321,16 @@ export class BacterialCell extends Cell {
    *
    * @param event Environmental change event.
    */
-  private adaptToEnvironment(event: EnvironmentalEvent & { type: "environmentalChange" }): void {
-    // Update growth phase based on elapsed time and generation time
-    this.elapsedDuration += 1; // assume 1 second per call
-    const generationSeconds = this.generationTime;
+  private adaptToEnvironment(_event: EnvironmentalEvent & { type: "environmentalChange" }): void {
+    this.updateGrowthPhase();
+  }
 
-    if (this.elapsedDuration < generationSeconds * 0.1) {
-      this.growthPhase = "lag";
-    } else if (this.elapsedDuration < generationSeconds * 0.5) {
-      this.growthPhase = "log";
-    } else if (this.elapsedDuration < generationSeconds * 0.8) {
-      this.growthPhase = "stationary";
-    } else {
-      this.growthPhase = "death";
-    }
+  private updateGrowthPhase(): void {
+    const generationSeconds = this.generationTime;
+    if (this.elapsedDuration < generationSeconds * 0.1) this.growthPhase = "lag";
+    else if (this.elapsedDuration < generationSeconds * 0.5) this.growthPhase = "log";
+    else if (this.elapsedDuration < generationSeconds * 0.8) this.growthPhase = "stationary";
+    else this.growthPhase = "death";
   }
 
   /**
@@ -340,8 +349,8 @@ export class BacterialCell extends Cell {
     // Check if generation time has elapsed
     if (this.elapsedDuration < this.generationTime) return null;
 
-    // Environmental dependency — requires adequate thermal energy
-    if (environment.thermalEnergy <= 0) return null;
+    // Division requires sufficient modeled metabolic reserves.
+    if (!this.energyReserves.isSufficient) return null;
 
     // Reset parent timer for next division cycle
     this.elapsedDuration = 0;

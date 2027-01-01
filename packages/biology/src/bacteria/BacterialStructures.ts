@@ -1,3 +1,5 @@
+import { Environment, Matter } from "@atomika-lab/core";
+
 /**
  * Physical structures of bacterial cells.
  *
@@ -10,7 +12,7 @@
  *
  * Target of beta-lactam antibiotics and lysozyme.
  */
-export class CellWall {
+export class CellWall extends Matter {
   /**
    * Structural integrity fraction (0–1). 1.0 = intact, 0.0 = lysed.
    */
@@ -57,7 +59,7 @@ export class CellWall {
  * diffusion of molecules below a size threshold. Larger molecules
  * are excluded by steric hindrance.
  */
-export class PorinChannel {
+export class PorinChannel extends Matter {
   /**
    * Pore diameter in ångströms.
    * Typical bacterial porins: 10–20 Å.
@@ -71,6 +73,7 @@ export class PorinChannel {
   private readonly MAX_MOLECULAR_DIAMETER = 15; // Å
 
   constructor(params: { poreSize?: number } = {}) {
+    super();
     this.poreSize = params.poreSize ?? 12;
   }
 
@@ -92,7 +95,7 @@ export class PorinChannel {
  *
  * Target of polymyxins, detergents, and oxidative stress.
  */
-export class CellMembrane {
+export class CellMembrane extends Matter {
   /**
    * Membrane integrity fraction (0–1). 1.0 = intact, 0.0 = compromised.
    */
@@ -109,8 +112,14 @@ export class CellMembrane {
   readonly porins: PorinChannel[];
 
   constructor(params: { lipidComposition?: "gram-negative" | "gram-positive"; porins?: PorinChannel[] } = {}) {
+    super();
     this.lipidComposition = params.lipidComposition ?? "gram-negative";
     this.porins = params.porins ?? [new PorinChannel()];
+  }
+
+  override onTimeSecondChanged(environment: Environment): void {
+    super.onTimeSecondChanged(environment);
+    for (const porin of this.porins) porin.onTimeSecondChanged(environment);
   }
 
   /**
@@ -142,7 +151,7 @@ export class CellMembrane {
  *
  * Site of glycolysis, biosynthesis, and metabolic regulation.
  */
-export class Cytoplasm {
+export class Cytoplasm extends Matter {
   /**
    * Metabolic activity fraction (0–1). 1.0 = fully active, 0.0 = arrested.
    */
@@ -205,7 +214,7 @@ export class Cytoplasm {
  * No nuclear membrane — direct contact with cytoplasm.
  * Target of UV radiation, reactive oxygen species, and DNA-damaging agents.
  */
-export class Nucleoid {
+export class Nucleoid extends Matter {
   /**
    * DNA integrity fraction (0–1). 1.0 = undamaged, 0.0 = fragmented.
    */
@@ -246,7 +255,7 @@ export class Nucleoid {
  *
  * Carry antibiotic resistance genes and enable horizontal gene transfer.
  */
-export class Plasmid {
+export class Plasmid extends Matter {
   /**
    * Plasmid copy number per cell.
    */
@@ -258,6 +267,7 @@ export class Plasmid {
   readonly geneticMarkers: string[];
 
   constructor(params: { copyNumber?: number; geneticMarkers?: string[] }) {
+    super();
     this.copyNumber = params.copyNumber ?? 1;
     this.geneticMarkers = params.geneticMarkers ?? [];
   }
@@ -269,7 +279,7 @@ export class Plasmid {
  * Creates hydrophobic barrier limiting drug penetration.
  * Contains cord factor (trehalose dimycolate) as virulence determinant.
  */
-export class MycolicAcidLayer {
+export class MycolicAcidLayer extends Matter {
   /**
    * Layer thickness in nanometers.
    * Typical range: 20–40 nm for Mycobacterium tuberculosis.
@@ -295,6 +305,7 @@ export class MycolicAcidLayer {
   }
 
   constructor(params: { thickness?: number; cordFactorDensity?: number }) {
+    super();
     this.thickness = params.thickness ?? 30;
     this.cordFactorDensity = params.cordFactorDensity ?? 0.5;
   }
@@ -319,7 +330,7 @@ export class MycolicAcidLayer {
  * Glycogen granules and polyhydroxybutyrate (PHB) serve as
  * carbon and energy reserves during starvation periods.
  */
-export class EnergyReserves {
+export class EnergyReserves extends Matter {
   /**
    * Glycogen granules — polysaccharide energy reserve.
    * Measured in arbitrary units (0 = depleted, 1 = full).
