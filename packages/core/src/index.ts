@@ -16,6 +16,13 @@ export { ChemicalReaction, StoichiometricReaction } from "./ChemicalReaction";
 export { ChemicalMixture } from "./ChemicalMixture";
 export { HENRY_CONSTANTS, calculateHenrysLawConcentration, calculatePartialPressure, calculateTotalGasPressure } from "./GasSolubility";
 export { determinePhase } from "./PhaseCalculator";
+export {
+  calculateThermalPhaseChange,
+  type PhaseThermodynamics,
+  type ThermalPhaseChangeInput,
+  type ThermalPhaseChangeResult,
+  type ThermodynamicPhase,
+} from "./ThermalPhaseChange";
 export { calculateGibbsFreeEnergy, calculateNernstPotential, isRedoxSpontaneous } from "./RedoxCalculator";
 export { calculateSahaIonization, calculateLorentzForce, calculateRadiativePowerLoss, calculatePeakEmissionWavelength, isPlasmaPhase } from "./PlasmaCalculator";
 export { CoordinationComplex, Denticity, type Ligand } from "./CoordinationComplex";
