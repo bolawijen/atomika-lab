@@ -1,4 +1,4 @@
-export { Matter, type MatterState } from "./Matter";
+export { Matter, Phase, type MatterState } from "./Matter";
 export { Atom, type AtomicParameters } from "./Atom";
 export {
   Element, ELEMENTS, Carbon, Hydrogen, Oxygen, Nitrogen, Phosphorus, Sulfur,
