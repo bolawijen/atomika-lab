@@ -34,3 +34,5 @@ export { Amylopectin } from "./saccharide/Amylopectin";
 export type { BiochemicalEnergy, MolarConcentration, Acidity, RateConstant, Conversion } from "./Types";
 
 export { Lipid, FattyAcid, Cholesterol, SaturationLevel, NutrientCategory, type Nutrient } from "./lipid";
+
+export { GlyoxylateMetabolism, type GlyoxylateEnzymeCapacities, type GlyoxylateMetabolismInput, type GlyoxylateMetabolismResult } from "./GlyoxylateMetabolism";

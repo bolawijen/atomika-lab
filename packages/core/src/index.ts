@@ -19,3 +19,5 @@ export type {
   CelsiusTemperature, Duration, AmountOfSubstance, AtmosphericPressure,
   Pressure, Diffusivity,
 } from "./Types";
+
+export { calculateCalciumOxalateEquilibrium, type CalciumOxalateEquilibriumInput, type CalciumOxalateEquilibriumResult } from "./CalciumOxalateEquilibrium";

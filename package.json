@@ -20,6 +20,8 @@
     "@rdkit/rdkit": "^2025.3.4-1.0.0"
   },
   "scripts": {
-    "check": "bunx tsc --noEmit"
+    "check": "bunx tsc --noEmit",
+    "test": "bun test",
+    "example:glyoxylic-acid": "bun run examples/glyoxylic-acid-hair-straightening.ts"
   }
 }
