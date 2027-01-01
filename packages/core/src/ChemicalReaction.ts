@@ -125,10 +125,18 @@ export abstract class ChemicalReaction {
       if (!Number.isFinite(coefficient) || coefficient <= 0) {
         throw new RangeError("Stoichiometric coefficients must be finite and positive");
       }
-      for (const count of species.atomicComposition.values()) {
-        if (!Number.isFinite(count) || count <= 0) {
-          throw new RangeError("Atomic composition counts must be finite and positive");
+
+      const composition = species.atomicComposition;
+      if (composition.size === 0) {
+        throw new RangeError("Chemical species must contain at least one atom");
+      }
+      for (const count of composition.values()) {
+        if (!Number.isInteger(count) || count <= 0) {
+          throw new RangeError("Atomic composition counts must be positive integers");
         }
+      }
+      if (!Number.isInteger(species.formalCharge)) {
+        throw new RangeError("Formal charge must be a finite integer");
       }
     }
   }
