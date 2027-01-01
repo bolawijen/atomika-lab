@@ -47,7 +47,12 @@ export function calculateCalciumOxalateEquilibrium(
   const calcium = input.calciumConcentration;
   const oxalate = input.oxalateConcentration;
   const gammaProduct = input.calciumActivityCoefficient * input.oxalateActivityCoefficient;
+  requirePositive("combined activity coefficient", gammaProduct);
+
   const ionActivityProduct = gammaProduct * calcium * oxalate;
+  if (!Number.isFinite(ionActivityProduct)) {
+    throw new RangeError("Ion activity product exceeds the finite numeric range");
+  }
   const saturationRatio = ionActivityProduct / input.solubilityProduct;
 
   if (ionActivityProduct <= input.solubilityProduct) {
@@ -61,12 +66,27 @@ export function calculateCalciumOxalateEquilibrium(
   }
 
   const concentrationProductAtEquilibrium = input.solubilityProduct / gammaProduct;
-  const root = Math.sqrt(
-    (calcium - oxalate) ** 2 + 4 * concentrationProductAtEquilibrium,
+  requirePositive("equilibrium concentration product", concentrationProductAtEquilibrium);
+  const concentrationProduct = calcium * oxalate;
+  if (!Number.isFinite(concentrationProduct)) {
+    throw new RangeError("Concentration product exceeds the finite numeric range");
+  }
+
+  const root = Math.hypot(
+    calcium - oxalate,
+    2 * Math.sqrt(concentrationProductAtEquilibrium),
   );
+
+  // Rationalized smaller root of (Ca - x)(Ox - x) = Ksp / (γCa γOx).
+  // This avoids cancellation in (Ca + Ox - root) / 2 when one ion is scarce.
+  const denominator = calcium / 2 + oxalate / 2 + root / 2;
   const precipitatedConcentration = Math.max(
     0,
-    Math.min(calcium, oxalate, (calcium + oxalate - root) / 2),
+    Math.min(
+      calcium,
+      oxalate,
+      (concentrationProduct - concentrationProductAtEquilibrium) / denominator,
+    ),
   );
 
   return {
