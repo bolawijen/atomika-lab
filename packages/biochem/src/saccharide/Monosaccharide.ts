@@ -72,8 +72,8 @@ export class Monosaccharide extends Saccharide {
    * Octanol-water partition coefficient — monosaccharides are hydrophilic.
    * Hexoses have negative LogP due to multiple hydroxyl groups.
    */
-  override get logP(): number {
-    return -3.2; // Typical for hexoses like glucose
+  override get logP(): number | null {
+    return null;
   }
 
   /**

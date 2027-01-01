@@ -1,5 +1,5 @@
 import { BioMolecule, BiomoleculeCategory, MetabolicRole, CellularLocation } from "@atomika-lab/biochem";
-import { Atom } from "@atomika-lab/core";
+import type { Atom } from "@atomika-lab/core";
 import { Nucleotide, NitrogenousBase, NucleicAcidType } from "./Nucleotide";
 
 /**
@@ -74,8 +74,8 @@ export class NucleicAcidChain extends BioMolecule {
    * Octanol-water partition coefficient — nucleic acids are highly hydrophilic.
    * Phosphate backbone makes them very water-soluble.
    */
-  override get logP(): number {
-    return -5.0; // Nucleic acids are very hydrophilic
+  override get logP(): number | null {
+    return null;
   }
 
   #getAtomBySymbol(symbol: string): Atom {

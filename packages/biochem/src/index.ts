@@ -7,7 +7,7 @@ export { ThermodynamicsCalculator } from "./ThermodynamicsCalculator";
 export { ReactionMixture } from "./ReactionMixture";
 export { ReactionResult, type KineticSnapshot } from "./ReactionResult";
 
-export { Enzyme } from "./enzyme/Enzyme";
+export { Enzyme, DigestiveEnzyme } from "./enzyme/Enzyme";
 export { Amylase } from "./enzyme/Amylase";
 export { Maltase } from "./enzyme/Maltase";
 export { Isoamylase } from "./enzyme/Isoamylase";
@@ -35,4 +35,18 @@ export type { BiochemicalEnergy, MolarConcentration, Acidity, RateConstant, Conv
 
 export { Lipid, FattyAcid, Cholesterol, SaturationLevel, NutrientCategory, type Nutrient } from "./lipid";
 
-export { GlyoxylateMetabolism, type GlyoxylateEnzymeCapacities, type GlyoxylateMetabolismInput, type GlyoxylateMetabolismResult } from "./GlyoxylateMetabolism";
+export {
+  GlyoxylicAcid, Glyoxylate, GlyoxylateHydrate, Glycolate, Oxalate, Pyruvate,
+  Alanine, Glycine, NADPlus, NADH, NADPH, NADPPlus,
+  Pyridoxal5Phosphate, FlavinMononucleotide,
+} from "./metabolites/GlyoxylateMetabolites";
+export {
+  GlyoxylicAcidDissociation, GlyoxylateHydration,
+  GlycolateOxidationByHAO1, GlyoxylateTransaminationByAGXT,
+  GlyoxylateReductionByGRHPR, GlyoxylateDismutationByLDH,
+  CalciumOxalateMonohydrateFormation,
+} from "./reactions/GlyoxylateReactions";
+export {
+  GlycolateOxidase, AlanineGlyoxylateAminotransferase,
+  GlyoxylateReductaseHydroxypyruvateReductase, LactateDehydrogenase,
+} from "./enzyme/GlyoxylateEnzymes";

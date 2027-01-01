@@ -1,10 +1,11 @@
 import { BacterialCell } from "./BacterialCell";
 import { Polymerase } from "../Polymerase";
 import { ProteinChain } from "@atomika-lab/biochem";
-import { Rifampicin } from "@atomika-lab/pharmacology";
-import { Environment, Matter, type Duration } from "@atomika-lab/core";
+import type { Rifampicin } from "@atomika-lab/pharmacology";
+import type { Environment, Matter, Duration } from "@atomika-lab/core";
 import { MycolicAcidLayer } from "./BacterialStructures";
-import { Cell, type AbsorptionRecord } from "../Cell";
+import { Cell } from "../Cell";
+import type { AbsorptionRecord } from "../Cell";
 import {
   concentrationGradient,
   diffusionRate,
@@ -75,6 +76,10 @@ export class MycobacteriumTuberculosis extends BacterialCell {
 
   protected override get internalMatter(): readonly Matter[] {
     return [...super.internalMatter, this.mycolicAcidLayer, this.rnaPolymerase];
+  }
+
+  protected override canDrugReachTarget(drug: Rifampicin): boolean {
+    return super.canDrugReachTarget(drug) && this.mycolicAcidLayer.canPermeate(drug);
   }
 
   /**

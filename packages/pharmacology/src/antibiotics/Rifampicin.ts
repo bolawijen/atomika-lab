@@ -1,5 +1,6 @@
 import { Drug, TherapeuticCategory } from "@atomika-lab/pharmacology";
-import { ELEMENTS, Atom } from "@atomika-lab/core";
+import { ELEMENTS } from "@atomika-lab/core";
+import type { Atom } from "@atomika-lab/core";
 
 /**
  * Rifampicin — a bactericidal antibiotic.
@@ -18,7 +19,7 @@ import { ELEMENTS, Atom } from "@atomika-lab/core";
  */
 export class Rifampicin extends Drug {
   /** Octanol-water partition coefficient — measures lipophilicity. */
-  override readonly logP = 3.7;
+  override get logP(): number { return 3.7; }
 
   constructor() {
     super({

@@ -164,14 +164,16 @@ export class RDKitEngine {
    * Calculates the LogP (octanol-water partition coefficient) for a molecule.
    * High LogP indicates hydrophobicity (low aqueous solubility).
    */
-  getLogP(smiles: string): number {
+  getLogP(smiles: string): number | null {
     if (!this.initialized) throw new Error("RDKit not initialized");
     const mol = this.rdkit!.get_mol(smiles);
-    if (!mol) return 0;
-    const descriptors = mol.get_descriptors();
-    const logP = (descriptors.MolLogP as number) || 0;
-    mol.delete();
-    return logP;
+    if (!mol) return null;
+    try {
+      const value = mol.get_descriptors().MolLogP;
+      return typeof value === "number" && Number.isFinite(value) ? value : null;
+    } finally {
+      mol.delete();
+    }
   }
 
   /**

@@ -163,7 +163,7 @@ console.log(`DNA formula: ${codingDna.molecularFormula} (${codingDna.molecularMa
 const polymeraseProtein = new ProteinChain([asp, ala, lys, asp, ala]);
 const rnaPolymerase = new Polymerase(polymeraseProtein);
 const transcriptionEnv = new Environment({ temperatureC: 37, pH: 7.5, durationInSeconds: 30 });
-const transcriptionResult = rnaPolymerase.digest(codingDna, transcriptionEnv);
+const transcriptionResult = rnaPolymerase.transcribe(codingDna, transcriptionEnv);
 const mrna = transcriptionResult.products.getAll()[0] as NucleicAcidChain | undefined;
 if (mrna) {
   console.log(`mRNA transcript: ${mrna} (${mrna.count} nucleotides)`);

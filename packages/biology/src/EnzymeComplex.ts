@@ -1,5 +1,5 @@
-import { BioMolecule, Enzyme } from "@atomika-lab/biochem";
-import { Environment } from "@atomika-lab/core";
+import type { BioMolecule, DigestiveEnzyme } from "@atomika-lab/biochem";
+import type { Environment } from "@atomika-lab/core";
 import { ReactionMixture, ReactionResult } from "@atomika-lab/biochem";
 
 /**
@@ -22,12 +22,12 @@ export interface KineticSnapshot {
  * act concurrently on the same pool of molecules.
  */
 export class EnzymeComplex {
-  private enzymes: Enzyme[] = [];
+  private enzymes: DigestiveEnzyme[] = [];
 
   /**
    * Registers an enzyme into the reaction system.
    */
-  addEnzyme(enzyme: Enzyme): void {
+  addEnzyme(enzyme: DigestiveEnzyme): void {
     this.enzymes.push(enzyme);
   }
 

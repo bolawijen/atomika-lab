@@ -1,7 +1,7 @@
-import { Enzyme } from "@atomika-lab/biochem";
+import type { Enzyme } from "@atomika-lab/biochem";
 import { Polymerase } from "../Polymerase";
-import { Rifampicin } from "@atomika-lab/pharmacology";
-import { Environment, Matter, type Duration } from "@atomika-lab/core";
+import type { Rifampicin } from "@atomika-lab/pharmacology";
+import type { Environment, Matter, Duration } from "@atomika-lab/core";
 import {
   CellWall,
   CellMembrane,
@@ -420,12 +420,13 @@ export class BacterialCell extends Cell {
    * @param drug The medicinal substance present in the environment.
    * @param environment The thermal and chemical context of exposure.
    */
-  exposedTo(drug: Rifampicin, environment: Environment): void {
-    // Thermal energy drives passive diffusion (Brownian motion)
-    // Membrane permeability requires lipophilicity (LogP > 0)
-    // and sufficient thermal energy for molecular motion
-    const canPenetrate = drug.logP > 0 && environment.thermalEnergy > 0;
-    if (!canPenetrate) return;
+  protected canDrugReachTarget(drug: Rifampicin): boolean {
+    return this.membrane.isIntact && drug.logP > 0;
+  }
+
+  exposedTo(drug: Rifampicin, _environment: Environment): void {
+    // Rifampicin remains passive matter; the cell envelope and target determine access.
+    if (!this.canDrugReachTarget(drug)) return;
 
     // Target recognition — structural complementarity
     const polymerase = this.enzymes.find(e => e instanceof Polymerase) as Polymerase | undefined;

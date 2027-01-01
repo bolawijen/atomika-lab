@@ -5,13 +5,15 @@ export {
   Calcium, Chlorine, Iron, Copper, Zinc,
 } from "./Element";
 export { Molecule } from "./Molecule";
-export { Environment, PHYSIOLOGICAL_CONDITIONS } from "./Environment";
+export { Water, MolecularOxygen, HydrogenPeroxide, Proton, CalciumIon, ChlorideIon, CalciumOxalateMonohydrate } from "./Species";
+export { Environment, PHYSIOLOGICAL_CONDITIONS, type MoleculeConstructor } from "./Environment";
 export { PhysicalConstants } from "./PhysicalConstants";
 export { LawsOfPhysics } from "./LawsOfPhysics";
 export { StructuralFingerprint } from "./StructuralFingerprint";
 export { Chirality } from "./Chirality";
 export { ChemicalBond, BondReference } from "./ChemicalBond";
-export { ChemicalReaction } from "./ChemicalReaction";
+export { ChemicalReaction, StoichiometricReaction } from "./ChemicalReaction";
+export { ChemicalMixture } from "./ChemicalMixture";
 export { HENRY_CONSTANTS, calculateHenrysLawConcentration, calculatePartialPressure, calculateTotalGasPressure } from "./GasSolubility";
 export { determinePhase } from "./PhaseCalculator";
 export { calculateGibbsFreeEnergy, calculateNernstPotential, isRedoxSpontaneous } from "./RedoxCalculator";

@@ -1,5 +1,4 @@
-import { Environment } from "@atomika-lab/core";
-import { Atom } from "@atomika-lab/core";
+import type { Environment, MoleculeConstructor } from "@atomika-lab/core";
 
 /**
  * Encapsulates how an enzyme responds to its chemical environment.
@@ -16,8 +15,8 @@ export class ActivityProfile {
   private readonly optimalTemp: number;
   /** Temperature threshold for irreversible thermal denaturation (°C). */
   private readonly denaturationThreshold: number;
-  /** Required co-factors: maps each element to its minimum concentration (mM). */
-  private readonly requiredCofactors: ReadonlyMap<Atom, number>;
+  /** Required co-factors: maps each molecular/ionic species to its minimum concentration (mM). */
+  private readonly requiredCofactors: ReadonlyMap<MoleculeConstructor, number>;
 
   /** Permanent structural damage flag — once true, the enzyme can never recover. */
   isDenatured = false;
@@ -103,7 +102,7 @@ export class ActivityProfile {
 
     let activity = 1.0;
     for (const [ion, minConcentration] of this.requiredCofactors) {
-      const actualConcentration = environment.solutes.get(ion) ?? 0;
+      const actualConcentration = environment.getSoluteConcentration(ion);
       if (actualConcentration < minConcentration) {
         activity *= Math.max(0.01, actualConcentration / minConcentration);
       }

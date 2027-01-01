@@ -1,5 +1,5 @@
-import { BioMolecule } from "./BioMolecule";
-import { Environment } from "@atomika-lab/core";
+import type { BioMolecule } from "./BioMolecule";
+import type { Environment } from "@atomika-lab/core";
 
 /**
  * The accumulated product mixture from an enzymatic hydrolysis reaction.

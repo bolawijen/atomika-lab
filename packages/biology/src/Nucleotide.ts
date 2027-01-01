@@ -1,4 +1,5 @@
-import { Molecule, Atom, ELEMENTS } from "@atomika-lab/core";
+import { Molecule, ELEMENTS } from "@atomika-lab/core";
+import type { Atom } from "@atomika-lab/core";
 
 /**
  * Nitrogenous bases found in nucleic acids.
@@ -102,7 +103,7 @@ export class Nucleotide extends Molecule {
    * Octanol-water partition coefficient — nucleotides are hydrophilic.
    * Phosphate groups make them highly water-soluble.
    */
-  override get logP(): number {
-    return -4.0; // Nucleotides are very hydrophilic
+  override get logP(): number | null {
+    return null;
   }
 }

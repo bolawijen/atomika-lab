@@ -1,40 +1,50 @@
-import { ProteinChain } from "@atomika-lab/biochem";
-import { AminoAcid } from "@atomika-lab/biochem";
-import { BioMolecule } from "../BioMolecule";
-import { Molecule } from "@atomika-lab/core";
-import { ReactionResult } from "../ReactionResult";
-import { Environment } from "@atomika-lab/core";
+import { ProteinChain } from "../ProteinChain";
+import type { AminoAcid } from "../AminoAcid";
+import type { BioMolecule } from "../BioMolecule";
+import type {
+  ChemicalMixture, ChemicalReaction, Environment, Molecule,
+} from "@atomika-lab/core";
+import type { ReactionResult } from "../ReactionResult";
+import type { ReactionVessel } from "../ReactionVessel";
 
-/**
- * Enzymes are specialized protein chains that act as biological catalysts,
- * accelerating specific biochemical reactions through their unique tertiary structure.
- */
+/** Protein catalyst: changes kinetics, not the reaction's net free-energy supply. */
 export abstract class Enzyme extends ProteinChain {
-  /**
-   * Catalytic transformation of the substrate into reaction products.
-   *
-   * @param substrate The biomolecule(s) that the enzyme acts upon.
-   * @param environment Reaction conditions affecting catalytic rate.
-   * Complete reaction outcome including products and kinetic metadata.
-   */
-  abstract digest(substrate: BioMolecule, environment?: Environment): ReactionResult;
-
-  /**
-   * Creates an enzyme from a sequence of amino acids.
-   * @param sequence The amino acid sequence forming the catalytic protein.
-   */
   constructor(sequence: AminoAcid[] = []) {
     super(sequence);
   }
 
-  /**
-   * Reduces catalytic activity when an inhibitor molecule binds to the active site.
-   *
-   * @param inhibitor The molecule competing for the active site.
-   * @param bindingConstant Dissociation constant Ki (nM) for the enzyme-inhibitor complex.
-   */
-  inhibit(inhibitor: Molecule, bindingConstant: number): void {
-    // Default implementation: subclasses override for specific inhibition mechanisms
-    // Competitive inhibition increases apparent Km: Km_app = Km × (1 + [I]/Ki)
+  protected supportsReaction(_reaction: ChemicalReaction): boolean {
+    return false;
   }
+
+  protected get boundCofactors(): readonly Molecule[] {
+    return [];
+  }
+
+  override onTimeSecondChanged(environment: Environment): void {
+    super.onTimeSecondChanged(environment);
+    for (const cofactor of this.boundCofactors) {
+      cofactor.onTimeSecondChanged(environment);
+    }
+  }
+
+  /** Apply a reaction extent supplied by a measured/calibrated kinetic model. */
+  catalyze(
+    reaction: ChemicalReaction,
+    vessel: ReactionVessel,
+    mixture: ChemicalMixture,
+    extentInMoles: number,
+  ): number {
+    if (!this.supportsReaction(reaction)) {
+      throw new TypeError(
+        `${this.constructor.name} does not catalyse ${reaction.constructor.name}`,
+      );
+    }
+    return vessel.applyReaction(reaction, mixture, extentInMoles);
+  }
+}
+
+/** Digestive enzymes alone expose the biomolecule hydrolysis API. */
+export abstract class DigestiveEnzyme extends Enzyme {
+  abstract digest(substrate: BioMolecule, environment?: Environment): ReactionResult;
 }

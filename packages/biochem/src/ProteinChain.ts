@@ -1,6 +1,6 @@
 import { AminoAcid } from "./AminoAcid";
 import { BioMolecule, BiomoleculeCategory, MetabolicRole, CellularLocation } from "./BioMolecule";
-import { Atom } from "@atomika-lab/core";
+import type { Atom } from "@atomika-lab/core";
 import { ELEMENTS } from "@atomika-lab/core";
 
 /**
@@ -77,7 +77,7 @@ export class ProteinChain extends BioMolecule {
    * Octanol-water partition coefficient — proteins vary widely.
    * Large proteins are generally hydrophilic due to surface residues.
    */
-  override get logP(): number {
-    return -1.0; // Average for proteins
+  override get logP(): number | null {
+    return null;
   }
 }

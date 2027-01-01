@@ -1,5 +1,5 @@
-import { BioMolecule, Enzyme, type KineticSnapshot } from "@atomika-lab/biochem";
-import { Environment } from "@atomika-lab/core";
+import type { BioMolecule, DigestiveEnzyme, KineticSnapshot } from "@atomika-lab/biochem";
+import type { Environment } from "@atomika-lab/core";
 import { ReactionMixture, ReactionResult, ReactionVessel } from "@atomika-lab/biochem";
 
 /**
@@ -11,12 +11,12 @@ import { ReactionMixture, ReactionResult, ReactionVessel } from "@atomika-lab/bi
  * determines the overall conversion of the reaction mixture.
  */
 export class Bioreactor {
-  private enzymes: Enzyme[] = [];
+  private enzymes: DigestiveEnzyme[] = [];
 
   /**
    * Registers an enzyme into the bioreactor system.
    */
-  addEnzyme(enzyme: Enzyme): void {
+  addEnzyme(enzyme: DigestiveEnzyme): void {
     this.enzymes.push(enzyme);
   }
 

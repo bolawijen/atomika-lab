@@ -1,6 +1,5 @@
-import { Atom } from "./Atom";
+import type { Atom } from "./Atom";
 import { Matter } from "./Matter";
-export { Phase } from "./Matter";
 
 /**
  * A molecule is a named chemical species. It describes matter and its
@@ -10,7 +9,15 @@ export abstract class Molecule extends Matter {
   abstract get atomicComposition(): ReadonlyMap<Atom, number>;
 
   /** Octanol-water partition coefficient. */
-  abstract get logP(): number;
+  get logP(): number | null { return null; }
+
+  /** Net formal charge in elementary-charge units. */
+  get formalCharge(): number { return 0; }
+
+  /** Derived partition behavior; unavailable when no descriptor is supplied. */
+  get isLipophilic(): boolean {
+    return this.logP !== null && this.logP > 0;
+  }
 
   /** Solubility product constant, when defined for this pure solid. */
   solubilityProduct?: number;

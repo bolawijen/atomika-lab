@@ -1,8 +1,10 @@
-import { AminoAcid, ProteinChain } from "@atomika-lab/biochem";
-import { Environment, PHYSIOLOGICAL_CONDITIONS, ELEMENTS, Atom } from "@atomika-lab/core";
-import { ReactionMixture, ReactionResult, type KineticSnapshot, ReactionVessel, type EnzymeKinetics } from "@atomika-lab/biochem";
+import type { AminoAcid, ProteinChain } from "@atomika-lab/biochem";
+import { PHYSIOLOGICAL_CONDITIONS, ELEMENTS } from "@atomika-lab/core";
+import type { Environment, Atom } from "@atomika-lab/core";
+import { ReactionMixture, ReactionResult, ReactionVessel } from "@atomika-lab/biochem";
+import type { KineticSnapshot, EnzymeKinetics } from "@atomika-lab/biochem";
 import { LawsOfPhysics } from "@atomika-lab/core";
-import { NucleicAcidChain } from "./NucleicAcidChain";
+import type { NucleicAcidChain } from "./NucleicAcidChain";
 
 /**
  * Amino acid composition record with atomic stoichiometry.

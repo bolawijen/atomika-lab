@@ -1,5 +1,5 @@
 import { Polysaccharide } from "../saccharide/Polysaccharide";
-import { Environment, Matter } from "@atomika-lab/core";
+import type { Environment, Matter } from "@atomika-lab/core";
 import { ReactionMixture } from "@atomika-lab/biochem";
 import type { KineticSnapshot } from "@atomika-lab/biochem";
 
@@ -55,7 +55,7 @@ export class KineticsSimulator {
   }
 
   /** Dispatch exactly one tick to every distinct matter participating in this simulation. */
-  tick(environment: Environment, matters: readonly Matter[]): void {
+  advanceMatterState(environment: Environment, matters: readonly Matter[]): void {
     for (const matter of new Set(matters)) {
       matter.onTimeSecondChanged(environment);
     }

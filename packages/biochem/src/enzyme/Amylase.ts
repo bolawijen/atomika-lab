@@ -1,19 +1,20 @@
-import { ProteinChain } from "@atomika-lab/biochem";
-import { Enzyme } from "./Enzyme";
+import type { ProteinChain } from "@atomika-lab/biochem";
+import { DigestiveEnzyme } from "./Enzyme";
 import { Saccharide } from "../saccharide/Saccharide";
 import { Polysaccharide } from "../saccharide/Polysaccharide";
 import { GlycosidicBondType } from "../saccharide/GlycosidicBondType";
-import { Environment, PHYSIOLOGICAL_CONDITIONS } from "@atomika-lab/core";
+import { PHYSIOLOGICAL_CONDITIONS } from "@atomika-lab/core";
+import type { Environment } from "@atomika-lab/core";
 import { ReactionMixture } from "@atomika-lab/biochem";
 import { ReactionResult, type KineticSnapshot } from "@atomika-lab/biochem";
 import { KineticsSimulator, type KineticParameters } from "./KineticsSimulator";
 import { HydrolysisMechanism, type HydrolysisResult } from "./HydrolysisMechanism";
-import { ELEMENTS } from "@atomika-lab/core";
+import { CalciumIon, ChlorideIon } from "@atomika-lab/core";
 import { StructuralFingerprint } from "@atomika-lab/core";
 import { Chirality } from "@atomika-lab/core";
 import { LawsOfPhysics } from "@atomika-lab/core";
 import { AffinityModeler } from "@atomika-lab/biochem";
-import { BioMolecule } from "../BioMolecule";
+import type { BioMolecule } from "../BioMolecule";
 
 /**
  * SMARTS pattern for α-1,4-glycosidic linkage — the target of α-amylase.
@@ -35,7 +36,7 @@ const D_GLUCOSE_SMILES = "C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O)O)O)O)O";
  *
  * Requires Ca²⁺ for structural integrity and Cl⁻ as an allosteric activator.
  */
-export class Amylase extends Enzyme {
+export class Amylase extends DigestiveEnzyme {
   /**
    * Optimal pH for maximal catalytic rate.
    * Human salivary α-amylase peaks near pH 6.8.
@@ -247,14 +248,14 @@ export class Amylase extends Enzyme {
   #calculateCoFactorActivity(environment: Environment): number {
     let activity = 1.0;
 
-    const caConcentration = environment.solutes.get(ELEMENTS.Ca) ?? 0;
+    const caConcentration = environment.getSoluteConcentration(CalciumIon);
     if (caConcentration < 0.5) {
       activity *= 0.1; // Near-zero without calcium
     } else if (caConcentration < 2.0) {
       activity *= caConcentration / 2.0;
     }
 
-    const clConcentration = environment.solutes.get(ELEMENTS.Cl) ?? 0;
+    const clConcentration = environment.getSoluteConcentration(ChlorideIon);
     if (clConcentration < 10) {
       activity *= 0.5; // Half activity without chloride
     }

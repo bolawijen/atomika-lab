@@ -16,6 +16,8 @@ export enum MetabolicRole {
   GENETIC = "genetic",
   /** Storage — reserves of energy or building blocks. */
   STORAGE = "storage",
+  METABOLIC_INTERMEDIATE = "metabolic-intermediate",
+  COFACTOR = "cofactor",
 }
 
 /**
@@ -32,6 +34,8 @@ export enum CellularLocation {
   EXTRACELLULAR = "extracellular",
   /** Within organelles (mitochondria, chloroplasts, etc.). */
   ORGANELLE = "organelle",
+  /** Location not fixed by the molecular identity alone. */
+  UNSPECIFIED = "unspecified",
 }
 
 /**
@@ -46,6 +50,8 @@ export enum BiomoleculeCategory {
   LIPID = "lipid",
   /** Amino acids — protein building blocks. */
   AMINO_ACID = "amino-acid",
+  METABOLITE = "metabolite",
+  COFACTOR = "cofactor",
   /** Nucleic acids — DNA and RNA polymers. */
   NUCLEIC_ACID = "nucleic-acid",
 }
@@ -77,13 +83,4 @@ export abstract class BioMolecule extends Molecule {
    */
   abstract readonly cellularLocation: CellularLocation;
 
-  /**
-   * Whether this biomolecule is lipophilic (logP > 0).
-   *
-   * Lipophilic biomolecules partition into membranes and lipid environments.
-   * Hydrophilic biomolecules remain in aqueous compartments.
-   */
-  get isLipophilic(): boolean {
-    return this.logP > 0;
-  }
 }

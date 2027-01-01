@@ -1,107 +1,79 @@
-import { Atom } from "./Atom";
-import { ELEMENTS } from "./Element";
+import type { Molecule } from "./Molecule";
+import {
+  CalciumIon, ChlorideIon,
+} from "./Species";
 
-/**
- * Boltzmann constant (J/K) — relates thermal energy to temperature.
- */
 const BOLTZMANN_CONSTANT = 1.380649e-23;
+
+export type MoleculeConstructor = new () => Molecule;
 
 /**
  * Physical boundary conditions read by matter and reaction models.
- *
- * Environment is not a chemical energy source. Reaction free energy comes
- * from reactants and products; temperature contributes to kinetic and
- * thermodynamic terms.
+ * Reaction free energy comes from reactants/products, not from Environment.
  */
 export class Environment {
-  /** Temperature in degrees Celsius. */
   readonly temperatureC: number;
-
-  /** pH level (0–14 scale). */
   readonly pH: number;
-
-  /**
-   * Reaction duration in seconds.
-   * Governs the extent of hydrolysis through kinetic constraints.
-   */
   readonly durationInSeconds: number;
-
-  /**
-   * Pressure in atmospheres (atm).
-   * Affects phase transitions via the Clausius-Clapeyron relation.
-   */
   readonly pressureAtm: number;
-
-  /**
-   * Magnetic field strength in Tesla.
-   * Affects plasma dynamics via the Lorentz force.
-   */
   readonly magneticFieldTesla: number;
-
-  /**
-   * Electric field strength in volts per meter.
-   * Drives charged particle motion in plasma.
-   */
   readonly electricFieldVoltsPerMeter: number;
-
-  /**
-   * Dissolved ionic species present in the reaction medium.
-   * Maps each element to its molar concentration (mM).
-   * Many enzymes require specific co-factors (e.g., Ca²⁺, Cl⁻) for activity.
-   */
-  readonly solutes: ReadonlyMap<Atom, number>;
-
-  /**
-   * Nutrient concentration in the surrounding medium (arbitrary units, 0–1).
-   *
-   * Represents the availability of nutrient molecules for passive diffusion
-   * into cells. Higher concentration drives faster uptake via steeper
-   * concentration gradients.
-   */
+  readonly solutes: ReadonlyMap<MoleculeConstructor, number>;
   readonly nutrientConcentration: number;
 
   constructor(params: {
     temperatureC: number;
     pH: number;
     durationInSeconds?: number;
-    solutes?: ReadonlyMap<Atom, number>;
+    solutes?: ReadonlyMap<MoleculeConstructor, number>;
     pressureAtm?: number;
     magneticFieldTesla?: number;
     electricFieldVoltsPerMeter?: number;
     nutrientConcentration?: number;
   }) {
+    if (!Number.isFinite(params.temperatureC) || params.temperatureC < -273.15) {
+      throw new RangeError("Temperature cannot be below absolute zero");
+    }
+    if (!Number.isFinite(params.pH)) throw new RangeError("pH must be finite");
+    const pressureAtm = params.pressureAtm ?? 1;
+    if (!Number.isFinite(pressureAtm) || pressureAtm <= 0) {
+      throw new RangeError("Pressure must be finite and positive");
+    }
+
+    const solutes = params.solutes ?? new Map<MoleculeConstructor, number>();
+    for (const [species, concentration] of solutes) {
+      if (!Number.isFinite(concentration) || concentration < 0) {
+        throw new RangeError("Solute concentration must be finite and non-negative");
+      }
+    }
+
     this.temperatureC = params.temperatureC;
     this.pH = params.pH;
     this.durationInSeconds = params.durationInSeconds ?? 60;
-    this.solutes = params.solutes ?? new Map();
-    this.pressureAtm = params.pressureAtm ?? 1.0;
+    this.solutes = new Map(solutes);
+    this.pressureAtm = pressureAtm;
     this.magneticFieldTesla = params.magneticFieldTesla ?? 0;
     this.electricFieldVoltsPerMeter = params.electricFieldVoltsPerMeter ?? 0;
     this.nutrientConcentration = params.nutrientConcentration ?? 0.5;
   }
 
-  /**
-   * Mean translational kinetic energy per ideal-gas particle (J):
-   * <E_trans> = 3/2 k_B T. This is not Gibbs free energy, ATP, or an
-   * independent source of energy for a chemical reaction.
-   */
+  getSoluteConcentration(species: MoleculeConstructor): number {
+    return this.solutes.get(species) ?? 0;
+  }
+
+  /** Mean translational kinetic energy per ideal-gas particle: 3/2 kBT. */
   get thermalEnergy(): number {
-    const temperatureK = this.temperatureC + 273.15;
-    return (3 / 2) * BOLTZMANN_CONSTANT * temperatureK;
+    return (3 / 2) * BOLTZMANN_CONSTANT * (this.temperatureC + 273.15);
   }
 }
 
-/**
- * Standard physiological conditions for human enzymes.
- * Body temperature 37°C, neutral pH 7.0, 60-second reaction,
- * with physiological ion concentrations (Ca²⁺ 2.5 mM, Cl⁻ 100 mM).
- */
+/** Reference plasma-like conditions; tissue-specific compartments may differ. */
 export const PHYSIOLOGICAL_CONDITIONS = new Environment({
   temperatureC: 37,
-  pH: 7.0,
+  pH: 7.4,
   durationInSeconds: 60,
   solutes: new Map([
-    [ELEMENTS.Ca, 2.5],
-    [ELEMENTS.Cl, 100],
+    [CalciumIon, 2.5],
+    [ChlorideIon, 100],
   ]),
 });

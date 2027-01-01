@@ -1,5 +1,5 @@
 import { Molecule } from "./Molecule";
-import { Atom } from "./Atom";
+import type { Atom } from "./Atom";
 
 /**
  * Denticity — the number of donor atoms a ligand uses to bind a metal center.
@@ -116,7 +116,12 @@ export class CoordinationComplex extends Molecule {
    * Octanol-water partition coefficient — coordination complexes are typically hydrophilic.
    * Charged complexes have negative LogP.
    */
-  override get logP(): number {
-    return this.overallCharge !== 0 ? -3.0 : -1.0;
+  override get formalCharge(): number {
+    return this.overallCharge;
+  }
+
+  /** A partition coefficient is not inferred from charge alone. */
+  override get logP(): number | null {
+    return null;
   }
 }

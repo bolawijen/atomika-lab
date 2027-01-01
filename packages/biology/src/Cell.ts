@@ -1,4 +1,5 @@
-import { Environment, Matter } from "@atomika-lab/core";
+import { Matter } from "@atomika-lab/core";
+import type { Environment } from "@atomika-lab/core";
 
 /**
  * Record of a molecular absorption event.

@@ -1,4 +1,4 @@
-import { BioMolecule } from "../BioMolecule";
+import type { BioMolecule } from "../BioMolecule";
 import { Glucose } from "../saccharide/Glucose";
 import { Dextrin } from "../saccharide/Dextrin";
 import { Monosaccharide } from "../saccharide/Monosaccharide";
@@ -7,7 +7,8 @@ import { Enzyme } from "./Enzyme";
 import { Saccharide } from "../saccharide/Saccharide";
 import { Polysaccharide } from "../saccharide/Polysaccharide";
 import { GlycosidicBondType } from "../saccharide/GlycosidicBondType";
-import { Environment, PHYSIOLOGICAL_CONDITIONS } from "@atomika-lab/core";
+import { PHYSIOLOGICAL_CONDITIONS } from "@atomika-lab/core";
+import type { Environment } from "@atomika-lab/core";
 import { ReactionMixture } from "@atomika-lab/biochem";
 import { ReactionResult, type KineticSnapshot } from "@atomika-lab/biochem";
 import { ReactionVessel, type EnzymeKinetics } from "@atomika-lab/biochem";

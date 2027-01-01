@@ -1,17 +1,22 @@
 /**
- * Ideal 1:1 equilibrium model for calcium oxalate precipitation.
+ * Idealized calcium-oxalate monohydrate equilibrium at fixed activity
+ * coefficients. Concentrations refer to free Ca2+ and free C2O4(2−), not
+ * analytical totals. Complexation, protonation, ionic-strength changes and
+ * nucleation kinetics must be modelled separately for physiological prediction.
  *
- * Concentrations are mol/L and Ksp is (mol/L)^2. Activity corrections,
- * urine complexation, pH, citrate and nucleation kinetics are not represented.
+ * Concentrations are mol/L relative to c° = 1 mol/L; activity coefficients and
+ * Ksp are dimensionless and must be supplied for the selected temperature/media.
  */
 export interface CalciumOxalateEquilibriumInput {
   calciumConcentration: number;
   oxalateConcentration: number;
+  calciumActivityCoefficient: number;
+  oxalateActivityCoefficient: number;
   solubilityProduct: number;
 }
 
 export interface CalciumOxalateEquilibriumResult {
-  ionicProduct: number;
+  ionActivityProduct: number;
   saturationRatio: number;
   precipitatedConcentration: number;
   remainingCalciumConcentration: number;
@@ -20,7 +25,13 @@ export interface CalciumOxalateEquilibriumResult {
 
 function requireNonNegative(name: string, value: number): void {
   if (!Number.isFinite(value) || value < 0) {
-    throw new RangeError(`${name} must be a finite, non-negative value`);
+    throw new RangeError(`${name} must be finite and non-negative`);
+  }
+}
+
+function requirePositive(name: string, value: number): void {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new RangeError(`${name} must be finite and positive`);
   }
 }
 
@@ -29,18 +40,19 @@ export function calculateCalciumOxalateEquilibrium(
 ): CalciumOxalateEquilibriumResult {
   requireNonNegative("calciumConcentration", input.calciumConcentration);
   requireNonNegative("oxalateConcentration", input.oxalateConcentration);
-  if (!Number.isFinite(input.solubilityProduct) || input.solubilityProduct <= 0) {
-    throw new RangeError("solubilityProduct must be a finite, positive value");
-  }
+  requirePositive("calciumActivityCoefficient", input.calciumActivityCoefficient);
+  requirePositive("oxalateActivityCoefficient", input.oxalateActivityCoefficient);
+  requirePositive("solubilityProduct", input.solubilityProduct);
 
   const calcium = input.calciumConcentration;
   const oxalate = input.oxalateConcentration;
-  const ionicProduct = calcium * oxalate;
-  const saturationRatio = ionicProduct / input.solubilityProduct;
+  const gammaProduct = input.calciumActivityCoefficient * input.oxalateActivityCoefficient;
+  const ionActivityProduct = gammaProduct * calcium * oxalate;
+  const saturationRatio = ionActivityProduct / input.solubilityProduct;
 
-  if (ionicProduct <= input.solubilityProduct) {
+  if (ionActivityProduct <= input.solubilityProduct) {
     return {
-      ionicProduct,
+      ionActivityProduct,
       saturationRatio,
       precipitatedConcentration: 0,
       remainingCalciumConcentration: calcium,
@@ -48,12 +60,17 @@ export function calculateCalciumOxalateEquilibrium(
     };
   }
 
-  const root = Math.sqrt((calcium - oxalate) ** 2 + 4 * input.solubilityProduct);
-  const precipitatedConcentration = 2 * (ionicProduct - input.solubilityProduct)
-    / (calcium + oxalate + root);
+  const concentrationProductAtEquilibrium = input.solubilityProduct / gammaProduct;
+  const root = Math.sqrt(
+    (calcium - oxalate) ** 2 + 4 * concentrationProductAtEquilibrium,
+  );
+  const precipitatedConcentration = Math.max(
+    0,
+    Math.min(calcium, oxalate, (calcium + oxalate - root) / 2),
+  );
 
   return {
-    ionicProduct,
+    ionActivityProduct,
     saturationRatio,
     precipitatedConcentration,
     remainingCalciumConcentration: calcium - precipitatedConcentration,

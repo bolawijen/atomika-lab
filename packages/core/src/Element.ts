@@ -26,10 +26,10 @@ export class Sulfur extends Element {
   constructor() { super({ name: "Sulfur", symbol: "S", protonCount: 16, mass: 32.06, valence: 2, oxidationStates: [-2, 0, 2, 4, 6], coordinationNumbers: [2, 4, 6], ionizationEnergy: 10.36, vanDerWaalsRadius: 1.80 }); }
 }
 export class Calcium extends Element {
-  constructor() { super({ name: "Calcium", symbol: "Ca", protonCount: 20, mass: 40.078, charge: 2, valence: 2, oxidationStates: [2], coordinationNumbers: [6, 7, 8], ionizationEnergy: 6.11, vanDerWaalsRadius: 2.31 }); }
+  constructor() { super({ name: "Calcium", symbol: "Ca", protonCount: 20, mass: 40.078, valence: 2, oxidationStates: [2], coordinationNumbers: [6, 7, 8], ionizationEnergy: 6.11, vanDerWaalsRadius: 2.31 }); }
 }
 export class Chlorine extends Element {
-  constructor() { super({ name: "Chlorine", symbol: "Cl", protonCount: 17, mass: 35.45, charge: -1, valence: 1, oxidationStates: [-1, 1, 3, 5, 7], coordinationNumbers: [1], ionizationEnergy: 12.97, vanDerWaalsRadius: 1.75 }); }
+  constructor() { super({ name: "Chlorine", symbol: "Cl", protonCount: 17, mass: 35.45, valence: 1, oxidationStates: [-1, 1, 3, 5, 7], coordinationNumbers: [1], ionizationEnergy: 12.97, vanDerWaalsRadius: 1.75 }); }
 }
 export class Iron extends Element {
   constructor() { super({ name: "Iron", symbol: "Fe", protonCount: 26, mass: 55.845, valence: 2, oxidationStates: [2, 3], coordinationNumbers: [4, 6], ionizationEnergy: 7.90, vanDerWaalsRadius: 2.04 }); }

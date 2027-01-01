@@ -1,4 +1,5 @@
-import { Environment, Matter } from "@atomika-lab/core";
+import { Matter } from "@atomika-lab/core";
+import type { Environment } from "@atomika-lab/core";
 
 /**
  * Physical structures of bacterial cells.
@@ -320,8 +321,8 @@ export class MycolicAcidLayer extends Matter {
    * @param molecule The molecule attempting to permeate.
    * @returns True if the molecule is lipophilic enough to permeate.
    */
-  canPermeate(molecule: { logP: number }): boolean {
-    return molecule.logP >= this.minLogPThreshold;
+  canPermeate(molecule: { logP: number | null }): boolean {
+    return molecule.logP !== null && molecule.logP >= this.minLogPThreshold;
   }
 }
 

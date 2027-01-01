@@ -30,7 +30,7 @@ export abstract class Saccharide extends BioMolecule {
    * Octanol-water partition coefficient — saccharides are hydrophilic.
    * Multiple hydroxyl groups make them water-soluble.
    */
-  override get logP(): number {
-    return -3.0; // Typical for carbohydrates
+  override get logP(): number | null {
+    return null;
   }
 }

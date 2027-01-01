@@ -4,7 +4,8 @@ import { Saccharide } from "./saccharide/Saccharide";
 import { Monosaccharide } from "./saccharide/Monosaccharide";
 import { ReactionMixture } from "./ReactionMixture";
 import type { KineticSnapshot } from "./ReactionResult";
-import { Environment, Atom, Matter, PhysicalConstants } from "@atomika-lab/core";
+import { PhysicalConstants } from "@atomika-lab/core";
+import type { Environment, Atom, Matter, ChemicalMixture, ChemicalReaction } from "@atomika-lab/core";
 
 /**
  * Thrown when atomic mass balance is violated during a simulation step.
@@ -73,9 +74,34 @@ export class ReactionVessel {
 
   /** Dispatch exactly one tick to every distinct matter participating in this vessel. */
   tick(environment: Environment, matters: readonly Matter[]): void {
-    for (const matter of new Set(matters)) {
-      matter.onTimeSecondChanged(environment);
+    for (const matter of new Set(matters)) matter.onTimeSecondChanged(environment);
+  }
+
+  /** Apply an externally determined extent after validating conservation and substrate inventory. */
+  applyReaction(reaction: ChemicalReaction, mixture: ChemicalMixture, extentInMoles: number): number {
+    if (!Number.isFinite(extentInMoles) || extentInMoles < 0) {
+      throw new RangeError("Reaction extent must be finite and non-negative");
     }
+    reaction.assertBalanced();
+    if (extentInMoles === 0) return 0;
+
+    for (const [species, coefficient] of reaction.reactantCoefficients) {
+      const required = coefficient * extentInMoles;
+      const available = mixture.getAmount(species);
+      const tolerance = Math.max(1e-30, available * 1e-12);
+      if (required > available + tolerance) {
+        throw new RangeError(
+          `Insufficient ${species.molecularFormula}: required ${required} mol, available ${available} mol`,
+        );
+      }
+    }
+    for (const [species, coefficient] of reaction.reactantCoefficients) {
+      mixture.consume(species, coefficient * extentInMoles);
+    }
+    for (const [species, coefficient] of reaction.productCoefficients) {
+      mixture.add(species, coefficient * extentInMoles);
+    }
+    return extentInMoles;
   }
 
   /**

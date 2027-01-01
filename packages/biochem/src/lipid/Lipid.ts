@@ -1,6 +1,6 @@
 import { BioMolecule, BiomoleculeCategory, MetabolicRole, CellularLocation } from "../BioMolecule";
-import { Molecule } from "@atomika-lab/core";
-import { Atom } from "@atomika-lab/core";
+import type { Molecule } from "@atomika-lab/core";
+import type { Atom } from "@atomika-lab/core";
 import { ELEMENTS } from "@atomika-lab/core";
 
 /**
@@ -105,8 +105,8 @@ export class FattyAcid extends Lipid implements Nutrient {
    * Octanol-water partition coefficient — fatty acids are lipophilic.
    * Long-chain fatty acids have LogP 4–8 depending on chain length.
    */
-  override get logP(): number {
-    return 3.5 + this.carbonCount * 0.25 - this.doubleBondCount * 0.3;
+  override get logP(): number | null {
+    return null;
   }
 
   constructor(params: {

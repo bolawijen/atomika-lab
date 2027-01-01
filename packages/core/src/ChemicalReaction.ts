@@ -1,77 +1,161 @@
-import { Molecule } from "./Molecule";
-import { Atom } from "./Atom";
+import type { Atom } from "./Atom";
+import type { Molecule } from "./Molecule";
 
-/**
- * A chemical reaction — a process that transforms reactants into products.
- *
- * Supports both enzymatic and non-enzymatic (spontaneous, inorganic) reactions.
- * The reaction rate is governed by the Arrhenius equation and can be modified
- * by catalysts, temperature, and concentration effects.
- */
+const GAS_CONSTANT_J_PER_MOL_K = 8.314462618;
+
+/** A chemically balanced transformation; kinetics and thermodynamics are data inputs. */
 export abstract class ChemicalReaction {
-  /** Reactant molecules consumed by this reaction. */
-  abstract readonly reactants: ReadonlyArray<Molecule>;
-
-  /** Product molecules formed by this reaction. */
-  abstract readonly products: ReadonlyArray<Molecule>;
-
-  /** Activation energy (kJ/mol) — minimum energy barrier for the reaction to proceed. */
-  abstract readonly activationEnergy: number;
-
-  /** Enthalpy change (kJ/mol) — heat released (negative) or absorbed (positive). */
-  abstract readonly enthalpy: number;
-
-  /**
-   * Stoichiometric coefficients for reactants.
-   * Maps each reactant molecule to its coefficient in the balanced equation.
-   */
   abstract readonly reactantCoefficients: ReadonlyMap<Molecule, number>;
-
-  /**
-   * Stoichiometric coefficients for products.
-   * Maps each product molecule to its coefficient in the balanced equation.
-   */
   abstract readonly productCoefficients: ReadonlyMap<Molecule, number>;
 
-  /**
-   * Calculates the reaction rate constant using the Arrhenius equation.
-   *
-   * k = A · exp(-Ea / RT)
-   *
-   * @param temperatureK Temperature in Kelvin.
-   * @param preExponentialFactor Frequency factor A (s⁻¹), typically 10¹²–10¹⁴ for unimolecular reactions.
-   * @returns Rate constant in s⁻¹.
-   */
-  calculateRateConstant(temperatureK: number, preExponentialFactor: number = 1e13): number {
-    const R = 8.314e-3; // Gas constant in kJ/(mol·K)
-    return preExponentialFactor * Math.exp(-this.activationEnergy / (R * temperatureK));
+  /** Measured activation energy (kJ/mol); null means unknown. */
+  readonly activationEnergy: number | null = null;
+
+  /** Measured reaction enthalpy (kJ/mol); null means unknown. */
+  readonly enthalpy: number | null = null;
+
+  get reactants(): ReadonlyArray<Molecule> {
+    return Array.from(this.reactantCoefficients.keys());
   }
 
-  /**
-   * Determines whether the reaction is spontaneous under standard conditions.
-   *
-   * A reaction is spontaneous if ΔG < 0, where ΔG = ΔH - TΔS.
-   * For simplicity, we assume ΔS ≈ 0 and check if ΔH < 0 (exothermic).
-   *
-   * @returns True if the reaction is exothermic (releases energy).
-   */
-  isSpontaneous(): boolean {
-    return this.enthalpy < 0;
+  get products(): ReadonlyArray<Molecule> {
+    return Array.from(this.productCoefficients.keys());
   }
 
-  /**
-   * Returns the balanced chemical equation as a string.
-   * E.g., "2H₂ + O₂ → 2H₂O"
-   */
+  getAtomBalance(): ReadonlyMap<Atom, number> {
+    const balance = new Map<Atom, number>();
+    this.accumulate(balance, this.reactantCoefficients, -1);
+    this.accumulate(balance, this.productCoefficients, 1);
+    return balance;
+  }
+
+  getChargeBalance(): number {
+    let charge = 0;
+    for (const [species, coefficient] of this.reactantCoefficients) charge -= species.formalCharge * coefficient;
+    for (const [species, coefficient] of this.productCoefficients) charge += species.formalCharge * coefficient;
+    return charge;
+  }
+
+  assertBalanced(): void {
+    this.assertCoefficients(this.reactantCoefficients);
+    this.assertCoefficients(this.productCoefficients);
+
+    const imbalance = Array.from(this.getAtomBalance().entries())
+      .filter(([, count]) => Math.abs(count) > 1e-10);
+    if (imbalance.length > 0) {
+      const detail = imbalance.map(([atom, count]) => `${atom.symbol}: ${count}`).join(", ");
+      throw new Error(`Atom imbalance in ${this.constructor.name}: ${detail}`);
+    }
+    const charge = this.getChargeBalance();
+    if (Math.abs(charge) > 1e-10) {
+      throw new Error(`Charge imbalance in ${this.constructor.name}: ${charge}`);
+    }
+  }
+
+  calculateRateConstant(temperatureK: number, preExponentialFactor: number): number {
+    if (this.activationEnergy === null) {
+      throw new Error(`Activation energy is unknown for ${this.constructor.name}`);
+    }
+    if (!Number.isFinite(temperatureK) || temperatureK <= 0) {
+      throw new RangeError("Temperature must be finite and positive");
+    }
+    if (!Number.isFinite(preExponentialFactor) || preExponentialFactor <= 0) {
+      throw new RangeError("Pre-exponential factor must be finite and positive");
+    }
+    return preExponentialFactor * Math.exp(
+      -(this.activationEnergy * 1000) / (GAS_CONSTANT_J_PER_MOL_K * temperatureK),
+    );
+  }
+
+  /** ΔG = ΔG° + RT ln(Q). Both ΔG° and Q are supplied for this condition. */
+  calculateGibbsFreeEnergy(
+    temperatureK: number,
+    standardGibbsFreeEnergyJPerMol: number,
+    reactionQuotient: number,
+  ): number {
+    if (!Number.isFinite(temperatureK) || temperatureK <= 0) {
+      throw new RangeError("Temperature must be finite and positive");
+    }
+    if (!Number.isFinite(standardGibbsFreeEnergyJPerMol)) {
+      throw new RangeError("Standard Gibbs free energy must be finite");
+    }
+    if (!Number.isFinite(reactionQuotient) || reactionQuotient <= 0) {
+      throw new RangeError("Reaction quotient must be finite and positive");
+    }
+    return standardGibbsFreeEnergyJPerMol
+      + GAS_CONSTANT_J_PER_MOL_K * temperatureK * Math.log(reactionQuotient);
+  }
+
+  isSpontaneous(
+    temperatureK: number,
+    standardGibbsFreeEnergyJPerMol: number,
+    reactionQuotient: number,
+  ): boolean {
+    return this.calculateGibbsFreeEnergy(
+      temperatureK,
+      standardGibbsFreeEnergyJPerMol,
+      reactionQuotient,
+    ) < 0;
+  }
+
   toString(): string {
-    const reactantStr = Array.from(this.reactantCoefficients.entries())
-      .map(([mol, coeff]) => coeff > 1 ? `${coeff}×${mol}` : mol.toString())
-      .join(" + ");
+    const format = (coefficients: ReadonlyMap<Molecule, number>) =>
+      Array.from(coefficients.entries()).map(([species, coefficient]) => {
+        const formula = species.molecularFormula || species.constructor.name;
+        return coefficient === 1 ? formula : `${coefficient}${formula}`;
+      }).join(" + ");
+    return `${format(this.reactantCoefficients)} → ${format(this.productCoefficients)}`;
+  }
 
-    const productStr = Array.from(this.productCoefficients.entries())
-      .map(([mol, coeff]) => coeff > 1 ? `${coeff}×${mol}` : mol.toString())
-      .join(" + ");
+  private accumulate(
+    balance: Map<Atom, number>,
+    coefficients: ReadonlyMap<Molecule, number>,
+    direction: -1 | 1,
+  ): void {
+    for (const [species, coefficient] of coefficients) {
+      for (const [atom, count] of species.atomicComposition) {
+        balance.set(atom, (balance.get(atom) ?? 0) + direction * coefficient * count);
+      }
+    }
+  }
 
-    return `${reactantStr} → ${productStr}`;
+  private assertCoefficients(coefficients: ReadonlyMap<Molecule, number>): void {
+    if (coefficients.size === 0) throw new Error("Reaction side cannot be empty");
+    for (const [species, coefficient] of coefficients) {
+      if (!Number.isFinite(coefficient) || coefficient <= 0) {
+        throw new RangeError("Stoichiometric coefficients must be finite and positive");
+      }
+      for (const count of species.atomicComposition.values()) {
+        if (!Number.isFinite(count) || count <= 0) {
+          throw new RangeError("Atomic composition counts must be finite and positive");
+        }
+      }
+    }
+  }
+}
+
+/** Reusable fixed-stoichiometry reaction with optional measured parameters. */
+export class StoichiometricReaction extends ChemicalReaction {
+  readonly reactantCoefficients: ReadonlyMap<Molecule, number>;
+  readonly productCoefficients: ReadonlyMap<Molecule, number>;
+
+  constructor(
+    reactants: ReadonlyMap<Molecule, number>,
+    products: ReadonlyMap<Molecule, number>,
+    measurements: { activationEnergyKJPerMol?: number; enthalpyKJPerMol?: number } = {},
+  ) {
+    super();
+    this.reactantCoefficients = new Map(reactants);
+    this.productCoefficients = new Map(products);
+    if (measurements.activationEnergyKJPerMol !== undefined) {
+      if (!Number.isFinite(measurements.activationEnergyKJPerMol) || measurements.activationEnergyKJPerMol < 0) {
+        throw new RangeError("Activation energy must be finite and non-negative");
+      }
+      Object.defineProperty(this, "activationEnergy", { value: measurements.activationEnergyKJPerMol });
+    }
+    if (measurements.enthalpyKJPerMol !== undefined) {
+      if (!Number.isFinite(measurements.enthalpyKJPerMol)) throw new RangeError("Enthalpy must be finite");
+      Object.defineProperty(this, "enthalpy", { value: measurements.enthalpyKJPerMol });
+    }
   }
 }

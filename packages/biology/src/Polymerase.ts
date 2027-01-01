@@ -1,9 +1,11 @@
-import { Enzyme, ProteinChain, AminoAcid, BioMolecule } from "@atomika-lab/biochem";
+import { Enzyme } from "@atomika-lab/biochem";
+import type { ProteinChain, AminoAcid, BioMolecule } from "@atomika-lab/biochem";
 import { NucleicAcidChain } from "./NucleicAcidChain";
 import { Nucleotide, NitrogenousBase, NucleicAcidType } from "./Nucleotide";
-import { Environment, PHYSIOLOGICAL_CONDITIONS, Molecule } from "@atomika-lab/core";
-import { ReactionMixture, ReactionResult, type KineticSnapshot, ReactionVessel, type EnzymeKinetics } from "@atomika-lab/biochem";
-import { LawsOfPhysics } from "@atomika-lab/core";
+import { PHYSIOLOGICAL_CONDITIONS, LawsOfPhysics } from "@atomika-lab/core";
+import type { Environment, Molecule } from "@atomika-lab/core";
+import { ReactionMixture, ReactionResult, ReactionVessel } from "@atomika-lab/biochem";
+import type { KineticSnapshot, EnzymeKinetics } from "@atomika-lab/biochem";
 
 /**
  * RNA Polymerase (EC 2.7.7.6).
@@ -76,7 +78,7 @@ export class Polymerase extends Enzyme {
    * @param environment Reaction conditions (temperature, pH, duration, solutes).
    * RNA transcript formed by complementary base pairing with the DNA template.
    */
-  digest(substrate: BioMolecule, environment: Environment = PHYSIOLOGICAL_CONDITIONS): ReactionResult {
+  transcribe(substrate: BioMolecule, environment: Environment = PHYSIOLOGICAL_CONDITIONS): ReactionResult {
     // Active site occupied — transcription blocked
     if (this.activeSiteOccupant) {
       return this.#emptyResult();

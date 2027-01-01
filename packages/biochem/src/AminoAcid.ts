@@ -1,5 +1,5 @@
 import { BioMolecule, BiomoleculeCategory, MetabolicRole, CellularLocation } from "./BioMolecule";
-import { Atom } from "@atomika-lab/core";
+import type { Atom } from "@atomika-lab/core";
 import { Chirality } from "@atomika-lab/core";
 
 /**
@@ -56,8 +56,8 @@ export class AminoAcid extends BioMolecule {
    * Octanol-water partition coefficient — amino acids are generally hydrophilic.
    * Varies by side chain: hydrophobic amino acids have higher LogP.
    */
-  override get logP(): number {
-    return -2.0; // Average for amino acids
+  override get logP(): number | null {
+    return null;
   }
 
   override toString(): string {
