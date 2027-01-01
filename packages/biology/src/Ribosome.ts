@@ -186,7 +186,7 @@ export class Ribosome {
     let currentTemp = environment.temperatureC;
 
     for (let step = 0; step < totalSteps; step++) {
-      vessel.advanceMatterState(environment, [this, mrna]);
+      vessel.tick(environment, [this, mrna]);
       vessel.recordProgression([], new ReactionMixture(), step, currentTemp);
 
       if (codonsTranslated >= totalCodons) break;

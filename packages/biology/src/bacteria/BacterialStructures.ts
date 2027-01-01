@@ -25,6 +25,7 @@ export class CellWall extends Matter {
   readonly crossLinkingDensity: number;
 
   constructor(params: { crossLinkingDensity?: number } = {}) {
+    super();
     this.crossLinkingDensity = params.crossLinkingDensity ?? 0.8;
   }
 

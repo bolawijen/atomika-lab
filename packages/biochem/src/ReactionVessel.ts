@@ -72,7 +72,7 @@ export class ReactionVessel {
   }
 
   /** Dispatch exactly one tick to every distinct matter participating in this vessel. */
-  advanceMatterState(environment: Environment, matters: readonly Matter[]): void {
+  tick(environment: Environment, matters: readonly Matter[]): void {
     for (const matter of new Set(matters)) {
       matter.onTimeSecondChanged(environment);
     }

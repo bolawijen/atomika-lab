@@ -1,5 +1,5 @@
 import { Atom } from "./Atom";
-import { Matter, Phase } from "./Matter";
+import { Matter } from "./Matter";
 export { Phase } from "./Matter";
 
 /**

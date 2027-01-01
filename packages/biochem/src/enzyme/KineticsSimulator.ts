@@ -55,7 +55,7 @@ export class KineticsSimulator {
   }
 
   /** Dispatch exactly one tick to every distinct matter participating in this simulation. */
-  advanceMatterState(environment: Environment, matters: readonly Matter[]): void {
+  tick(environment: Environment, matters: readonly Matter[]): void {
     for (const matter of new Set(matters)) {
       matter.onTimeSecondChanged(environment);
     }
